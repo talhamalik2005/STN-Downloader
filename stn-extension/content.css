@@ -1,0 +1,406 @@
+/**
+ * STN Downloader - Professional Content Script Styles
+ * IDM-style floating download panel, buttons, and link enhancements.
+ */
+
+/* ─── CSS Variables ──────────────────────────────────────────────────────── */
+:root {
+  --stn-primary: #0078d4;
+  --stn-primary-hover: #106ebe;
+  --stn-primary-dark: #005a9e;
+  --stn-success: #28a745;
+  --stn-danger: #dc3545;
+  --stn-warning: #ffc107;
+  --stn-bg: #ffffff;
+  --stn-bg-secondary: #f8f9fa;
+  --stn-bg-dark: #1a1a2e;
+  --stn-text: #212529;
+  --stn-text-secondary: #6c757d;
+  --stn-border: #dee2e6;
+  --stn-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  --stn-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.25);
+  --stn-radius: 8px;
+  --stn-radius-sm: 4px;
+  --stn-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --stn-z-index: 2147483647;
+}
+
+/* ─── Download Button (Floating) ──────────────────────────────────────────── */
+.stn-dl-btn {
+  position: absolute !important;
+  top: 8px !important;
+  left: 8px !important;
+  z-index: var(--stn-z-index) !important;
+  font-family: var(--stn-font) !important;
+  pointer-events: auto !important;
+}
+
+.stn-dl-btn-inner {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 14px !important;
+  background: linear-gradient(135deg, var(--stn-primary), var(--stn-primary-dark)) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 6px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  box-shadow: var(--stn-shadow) !important;
+  transition: all 0.2s ease !important;
+  white-space: nowrap !important;
+  user-select: none !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.stn-dl-btn-inner:hover {
+  background: linear-gradient(135deg, var(--stn-primary-hover), var(--stn-primary)) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: var(--stn-shadow-lg) !important;
+}
+
+.stn-dl-btn-inner:active {
+  transform: translateY(0) !important;
+}
+
+.stn-dl-icon {
+  flex-shrink: 0 !important;
+}
+
+.stn-dl-text {
+  font-size: 12px !important;
+}
+
+.stn-site-badge {
+  background: rgba(255, 255, 255, 0.25) !important;
+  padding: 2px 6px !important;
+  border-radius: 3px !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.5px !important;
+}
+
+/* ─── Download Panel ──────────────────────────────────────────────────────── */
+.stn-dl-panel {
+  position: absolute !important;
+  top: 44px !important;
+  left: 0 !important;
+  width: 340px !important;
+  background: var(--stn-bg) !important;
+  border-radius: var(--stn-radius) !important;
+  box-shadow: var(--stn-shadow-lg) !important;
+  border: 1px solid var(--stn-border) !important;
+  overflow: hidden !important;
+  animation: stn-slide-down 0.2s ease-out !important;
+  z-index: var(--stn-z-index) !important;
+}
+
+@keyframes stn-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stn-panel-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 10px 14px !important;
+  background: linear-gradient(135deg, var(--stn-primary), var(--stn-primary-dark)) !important;
+  color: white !important;
+}
+
+.stn-panel-title {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.3px !important;
+}
+
+.stn-panel-close {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: none !important;
+  color: white !important;
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+  font-size: 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background 0.15s !important;
+}
+
+.stn-panel-close:hover {
+  background: rgba(255, 255, 255, 0.35) !important;
+}
+
+.stn-panel-body {
+  padding: 12px !important;
+}
+
+/* ─── Info Rows ───────────────────────────────────────────────────────────── */
+.stn-info-row {
+  display: flex !important;
+  align-items: center !important;
+  padding: 6px 0 !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.stn-info-row:last-child {
+  border-bottom: none !important;
+}
+
+.stn-info-label {
+  font-size: 11px !important;
+  color: var(--stn-text-secondary) !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  width: 60px !important;
+  flex-shrink: 0 !important;
+}
+
+.stn-info-value {
+  font-size: 12px !important;
+  color: var(--stn-text) !important;
+  font-weight: 500 !important;
+}
+
+.stn-url-truncate {
+  max-width: 200px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* ─── Format Section ──────────────────────────────────────────────────────── */
+.stn-format-section {
+  margin-top: 10px !important;
+}
+
+.stn-section-title {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: var(--stn-text-secondary) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  margin-bottom: 8px !important;
+}
+
+.stn-format-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+.stn-format-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 8px 10px !important;
+  background: var(--stn-bg-secondary) !important;
+  border-radius: var(--stn-radius-sm) !important;
+  cursor: pointer !important;
+  transition: all 0.15s !important;
+  border: 1px solid transparent !important;
+}
+
+.stn-format-item:hover {
+  background: #e3f2fd !important;
+  border-color: var(--stn-primary) !important;
+}
+
+.stn-fmt-icon {
+  font-size: 18px !important;
+  flex-shrink: 0 !important;
+}
+
+.stn-fmt-info {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+}
+
+.stn-fmt-quality {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--stn-text) !important;
+}
+
+.stn-fmt-detail {
+  font-size: 10px !important;
+  color: var(--stn-text-secondary) !important;
+}
+
+.stn-fmt-badge {
+  background: var(--stn-primary) !important;
+  color: white !important;
+  padding: 2px 6px !important;
+  border-radius: 3px !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.5px !important;
+  flex-shrink: 0 !important;
+}
+
+.stn-fmt-badge-default {
+  background: var(--stn-success) !important;
+}
+
+/* ─── Panel Actions ───────────────────────────────────────────────────────── */
+.stn-panel-actions {
+  display: flex !important;
+  gap: 8px !important;
+  margin-top: 12px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--stn-border) !important;
+}
+
+.stn-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  padding: 8px 16px !important;
+  border: none !important;
+  border-radius: var(--stn-radius-sm) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.15s !important;
+  font-family: var(--stn-font) !important;
+}
+
+.stn-btn-primary {
+  background: linear-gradient(135deg, var(--stn-primary), var(--stn-primary-dark)) !important;
+  color: white !important;
+  flex: 1 !important;
+}
+
+.stn-btn-primary:hover {
+  background: linear-gradient(135deg, var(--stn-primary-hover), var(--stn-primary)) !important;
+  transform: translateY(-1px) !important;
+}
+
+.stn-btn-secondary {
+  background: var(--stn-bg-secondary) !important;
+  color: var(--stn-text) !important;
+  border: 1px solid var(--stn-border) !important;
+}
+
+.stn-btn-secondary:hover {
+  background: #e9ecef !important;
+}
+
+/* ─── Link Badge ──────────────────────────────────────────────────────────── */
+.stn-link-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-right: 4px !important;
+  vertical-align: middle !important;
+}
+
+.stn-badge-icon {
+  font-size: 14px !important;
+}
+
+.stn-enhanced-link {
+  text-decoration: none !important;
+}
+
+.stn-enhanced-link:hover {
+  text-decoration: underline !important;
+}
+
+/* ─── YouTube Indicator ───────────────────────────────────────────────────── */
+.stn-youtube-indicator {
+  position: absolute !important;
+  bottom: 50px !important;
+  right: 10px !important;
+  z-index: 9999 !important;
+}
+
+.stn-yt-btn {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 6px 12px !important;
+  background: rgba(0, 0, 0, 0.7) !important;
+  color: white !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  transition: background 0.2s !important;
+  font-family: var(--stn-font) !important;
+}
+
+.stn-yt-btn:hover {
+  background: var(--stn-primary) !important;
+}
+
+/* ─── Notification Toast ──────────────────────────────────────────────────── */
+.stn-notification {
+  position: fixed !important;
+  bottom: 20px !important;
+  right: 20px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 12px 20px !important;
+  background: var(--stn-bg) !important;
+  color: var(--stn-text) !important;
+  border-radius: var(--stn-radius) !important;
+  box-shadow: var(--stn-shadow-lg) !important;
+  font-family: var(--stn-font) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  z-index: var(--stn-z-index) !important;
+  transform: translateX(120%) !important;
+  transition: transform 0.3s ease !important;
+  border-left: 4px solid var(--stn-primary) !important;
+}
+
+.stn-notif-show {
+  transform: translateX(0) !important;
+}
+
+.stn-notification-success {
+  border-left-color: var(--stn-success) !important;
+}
+
+.stn-notification-error {
+  border-left-color: var(--stn-danger) !important;
+}
+
+.stn-notif-icon {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+}
+
+.stn-notification-success .stn-notif-icon {
+  color: var(--stn-success) !important;
+}
+
+.stn-notification-error .stn-notif-icon {
+  color: var(--stn-danger) !important;
+}
+
+/* ─── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .stn-dl-panel {
+    width: 280px !important;
+  }
+
+  .stn-format-item {
+    padding: 6px 8px !important;
+  }
+}
