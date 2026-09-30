@@ -1,3 +1,9 @@
 build/bin
 node_modules
 frontend/dist
+
+# build artifacts
+stndownloader
+/stndownloader.exe
+build/windows/installer/tmp/
+package-lock.json

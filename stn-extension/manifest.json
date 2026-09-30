@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "STN Downloader - Professional Download Manager",
-  "version": "2.0.0",
-  "description": "Professional download manager with multi-segment downloading, video format detection, and IDM-like functionality.",
+  "version": "2.1.0",
+  "description": "Professional download manager - auto-detects all file types (video, audio, software, PDF, ISO, ZIP, etc.) and sends them to STN Pro desktop app. IDM-style download interception.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -24,7 +24,9 @@
     "contextMenus",
     "tabs",
     "storage",
-    "notifications"
+    "notifications",
+    "webRequest",
+    "webRequestBlocking"
   ],
   "background": {
     "service_worker": "background.js"

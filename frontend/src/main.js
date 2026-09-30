@@ -36,12 +36,12 @@ const FILE_ICONS = {
 function getFileIcon(name) {
   if (!name) return FILE_ICONS.default;
   const ext = name.split('.').pop().toLowerCase();
-  if (['mp4','webm','mkv','avi','mov','flv','wmv','m4v','3gp'].includes(ext)) return FILE_ICONS.video;
+  if (['mp4','webm','mkv','avi','mov','flv','wmv','m4v','3gp','m3u8','mpd','ts','m4s'].includes(ext)) return FILE_ICONS.video;
   if (['mp3','wav','flac','aac','ogg','wma','m4a'].includes(ext)) return FILE_ICONS.audio;
-  if (['pdf','doc','docx','xls','xlsx','ppt','pptx','txt'].includes(ext)) return FILE_ICONS.document;
-  if (['zip','rar','7z','tar','gz','bz2'].includes(ext)) return FILE_ICONS.archive;
-  if (['exe','msi','dmg','deb','rpm','apk'].includes(ext)) return FILE_ICONS.software;
-  if (['jpg','jpeg','png','gif','bmp','svg','webp'].includes(ext)) return FILE_ICONS.image;
+  if (['pdf','doc','docx','xls','xlsx','ppt','pptx','txt','csv','epub'].includes(ext)) return FILE_ICONS.document;
+  if (['zip','rar','7z','tar','gz','bz2','xz','iso','img','dmg'].includes(ext)) return FILE_ICONS.archive;
+  if (['exe','msi','deb','rpm','apk','app','AppImage'].includes(ext)) return FILE_ICONS.software;
+  if (['jpg','jpeg','png','gif','bmp','svg','webp','ico','tiff'].includes(ext)) return FILE_ICONS.image;
   return FILE_ICONS.default;
 }
 
@@ -459,10 +459,10 @@ function updateCounts() {
     else if (status === 'Paused' || status === 'Stopped') paused++;
 
     const ext = name.split('.').pop().toLowerCase();
-    if (['mp4','webm','mkv','avi','mov','flv'].includes(ext)) video++;
+    if (['mp4','webm','mkv','avi','mov','flv','m3u8','mpd'].includes(ext)) video++;
     else if (['mp3','wav','flac','aac','ogg'].includes(ext)) audio++;
     else if (['pdf','doc','docx','xls','xlsx'].includes(ext)) document_count++;
-    else if (['exe','msi','dmg','deb','rpm'].includes(ext)) software++;
+    else if (['exe','msi','dmg','deb','rpm','iso','apk'].includes(ext)) software++;
   });
 
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -901,42 +901,51 @@ function processUrl(url) {
     return;
   }
 
-  const isVideo = /youtube\.com|youtu\.be|vimeo\.com|dailymotion\.com|facebook\.com|fb\.watch|instagram\.com|twitter\.com|x\.com|tiktok\.com|twitch\.tv|reddit\.com|bilibili\.com|soundcloud\.com/i.test(url);
+  // Detect known video sites
+  const isVideo = /youtube\.com|youtu\.be|vimeo\.com|dailymotion\.com|facebook\.com|fb\.watch|instagram\.com|twitter\.com|x\.com|tiktok\.com|twitch\.tv|reddit\.com|bilibili\.com|soundcloud\.com|niazitv\.pk|niaziplay|urduflix\.pk|hotstar\.com|zee5\.com|crunchyroll\.com|funimation\.com|plex\.tv|streamable\.com|streamtape\.com|rumble\.com|odysee\.com|aparat\.com|9gag\.com|imgur\.com|drive\.google\.com|dropbox\.com|mega\.nz|mediafire\.com/i.test(url);
 
-  if (isVideo) {
-    showToast('Fetching video formats...', 'info');
-    window.go.main.App.GetVideoFormats(url).then(formats => {
-      if (!formats || formats.length === 0) {
-        showToast('Could not fetch formats. Is yt-dlp installed?', 'error');
-        return;
-      }
-      const listDiv = document.getElementById('formatList');
-      listDiv.innerHTML = '';
-      formats.forEach((f, i) => {
-        const badgeClass = f.quality.includes('1080') || f.quality.includes('720') ? 'fmt-badge-hd' :
-          f.quality.includes('Audio') ? 'fmt-badge-audio' : 'fmt-badge-auto';
-        const badgeText = f.quality.includes('1080') || f.quality.includes('720') ? 'HD' :
-          f.quality.includes('Audio') ? 'AUDIO' : 'AUTO';
-        listDiv.innerHTML += `
-          <div class="format-option ${i === 0 ? 'selected' : ''}" onclick="selectFormat('${f.id}', this)">
-            <input type="radio" name="vFormat" id="rad-${f.id}" value="${f.id}" ${i === 0 ? 'checked' : ''}>
-            <span class="fmt-icon">${f.quality.includes('Audio') ? '🎵' : '🎬'}</span>
-            <span class="fmt-info">
-              <span class="fmt-quality">${f.quality}</span>
-              <span class="fmt-detail">.${f.ext} format</span>
-            </span>
-            <span class="fmt-badge ${badgeClass}">${badgeText}</span>
-          </div>`;
+  // Detect streaming URLs (m3u8, mpd, mp4 direct links, etc.)
+  const isStream = /\.m3u8|\.mpd|\.mp4|\.webm|\.mkv|\.m4s|\.ts\/|\.flv|\/index\.m3u8|\/master\.m3u8|manifest\.mpd|playlist\.m3u8/i.test(url);
+
+  if (isVideo || isStream) {
+    // For m3u8/streaming URLs, try to get formats from yt-dlp
+    if (isVideo || isStream) {
+      showToast('Fetching video formats...', 'info');
+      window.go.main.App.GetVideoFormats(url).then(formats => {
+        if (!formats || formats.length === 0) {
+          // If no formats, just download directly with best quality
+          triggerDownload(url, 'best');
+          return;
+        }
+        const listDiv = document.getElementById('formatList');
+        listDiv.innerHTML = '';
+        formats.forEach((f, i) => {
+          const badgeClass = f.quality.includes('1080') || f.quality.includes('720') ? 'fmt-badge-hd' :
+            f.quality.includes('Audio') ? 'fmt-badge-audio' : 'fmt-badge-auto';
+          const badgeText = f.quality.includes('1080') || f.quality.includes('720') ? 'HD' :
+            f.quality.includes('Audio') ? 'AUDIO' : 'AUTO';
+          listDiv.innerHTML += `
+            <div class="format-option ${i === 0 ? 'selected' : ''}" onclick="selectFormat('${f.id}', this)">
+              <input type="radio" name="vFormat" id="rad-${f.id}" value="${f.id}" ${i === 0 ? 'checked' : ''}>
+              <span class="fmt-icon">${f.quality.includes('Audio') ? '🎵' : '🎬'}</span>
+              <span class="fmt-info">
+                <span class="fmt-quality">${f.quality}</span>
+                <span class="fmt-detail">.${f.ext} format</span>
+              </span>
+              <span class="fmt-badge ${badgeClass}">${badgeText}</span>
+            </div>`;
+        });
+        if (formats.length > 0) selectedFormatId = formats[0].id;
+        document.getElementById('qualityModal').style.display = 'flex';
+        document.getElementById('startFinalDownload').onclick = () => triggerDownload(url, selectedFormatId);
+      }).catch(err => {
+        console.error('Format fetch error:', err);
+        // Fallback: download directly
+        triggerDownload(url, 'best');
       });
-      if (formats.length > 0) selectedFormatId = formats[0].id;
-      document.getElementById('qualityModal').style.display = 'flex';
-      document.getElementById('startFinalDownload').onclick = () => triggerDownload(url, selectedFormatId);
-    }).catch(err => {
-      console.error('Format fetch error:', err);
-      showToast('Backend error: ' + err, 'error');
-    });
+    }
   } else {
-    // Direct download — any URL type
+    // Direct download — any file type (zip, iso, software, etc.)
     triggerDownload(url, 'best');
   }
 }
@@ -1104,10 +1113,12 @@ window.triggerDownload = function(url, format, existingRowId) {
         if (fill) fill.classList.add('error');
       }
       showToast(res, 'error');
+      showAlert('Download Error', res);
     }
   }).catch(err => {
     console.error('Backend error:', err);
     showToast('Connection error: ' + err, 'error');
+    showAlert('Download Error', 'Connection error: ' + err);
   });
 
   setTimeout(() => {
@@ -1197,10 +1208,10 @@ window.filterCategory = function(category, element) {
       case 'downloading': show = status.includes('%') || status === 'Connecting...' || status === 'Starting...'; break;
       case 'completed': show = status === 'Completed'; break;
       case 'paused': show = status === 'Paused' || status === 'Stopped'; break;
-      case 'video': show = ['mp4','webm','mkv','avi','mov','flv','wmv'].includes(ext); break;
+      case 'video': show = ['mp4','webm','mkv','avi','mov','flv','wmv','m3u8','mpd','ts','m4s'].includes(ext); break;
       case 'audio': show = ['mp3','wav','flac','aac','ogg','wma','m4a'].includes(ext); break;
-      case 'document': show = ['pdf','doc','docx','xls','xlsx','ppt','pptx'].includes(ext); break;
-      case 'software': show = ['exe','msi','dmg','deb','rpm','apk'].includes(ext); break;
+      case 'document': show = ['pdf','doc','docx','xls','xlsx','ppt','pptx','txt','csv','epub'].includes(ext); break;
+      case 'software': show = ['exe','msi','dmg','deb','rpm','apk','iso','img','AppImage'].includes(ext); break;
       default: show = true;
     }
     item.style.display = show ? '' : 'none';
@@ -1230,7 +1241,19 @@ function loadDownloadHistory() {
 // ═══════════════════════════════════════════════════════════════════════════
 
 // ─── Extension Link Event ────────────────────────────────────────────────
-EventsOn('link_from_extension', (url) => {
+EventsOn('link_from_extension', (data) => {
+  // Handle both old format (string) and new format (object with url and filename)
+  let url, filename;
+  if (typeof data === 'string') {
+    url = data;
+    filename = null;
+  } else if (data && data.url) {
+    url = data.url;
+    filename = data.filename || null;
+  } else {
+    return;
+  }
+
   showToast('New link received from browser extension', 'success');
   processUrl(url);
 });
